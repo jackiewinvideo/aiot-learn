@@ -36,12 +36,23 @@ if not api_key.isascii() or not api_key.isalnum():
 def c_string(value):
     return '"' + "".join("\\%03o" % byte for byte in value.encode("utf-8")) + '"'
 
+optional_defaults = {
+    "OPENWEATHER_API_KEY": "",
+    "WEATHER_CITY": "Taipei",
+    "WEATHER_LAT": "25.0330",
+    "WEATHER_LON": "121.5654",
+    "MOENV_API_KEY": "",
+}
+
 build_dir = Path(env.subst("$BUILD_DIR"))
 build_dir.mkdir(parents=True, exist_ok=True)
 header = build_dir / "local_config.h"
 content = "#pragma once\n" + "".join(
     "#define CONFIG_" + key + " " + c_string(values[key]) + "\n"
     for key in required
+) + "".join(
+    "#define CONFIG_" + key + " " + c_string(values.get(key, default)) + "\n"
+    for key, default in optional_defaults.items()
 )
 if not header.exists() or header.read_text(encoding="utf-8") != content:
     header.write_text(content, encoding="utf-8")

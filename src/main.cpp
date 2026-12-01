@@ -1,9 +1,8 @@
 #include <Arduino.h>
 
 void setup() {
-  // 初始化程式碼
+  Serial.begin(115200);
 }
 
 void loop() {
-  // 迴圈程式碼
 }
